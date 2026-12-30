@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Year Card</title>
+  <style>
+    :root {
+      --bg-1: #2b1055;
+      --bg-2: #7597de;
+      --bg-3: #ff5e7e;
+      --bg-4: #ffb347;
+      --card-bg: #0f172a;
+      --card-border: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #ff4d8d;
+      --accent-2: #ffd166;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, var(--bg-1), #5b2c83, var(--bg-3), var(--bg-4));
+      background-size: 300% 300%;
+      animation: bgShift 14s ease infinite;
+      overflow-x: hidden;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .deck {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    }
+
+    .progress-wrap {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 12.5%;
+      background: linear-gradient(90deg, #ff5e7e, #ffd166, #4cc9f0);
+      transition: width 0.35s ease;
+    }
+
+    .slide {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .slide.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255, 94, 126, 0.2);
+      color: #ff9ebb;
+      margin-bottom: 12px;
+    }
+
+    .media-box {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: radial-gradient(circle at top left, #ff758f, #3a0ca3 65%, #161b33);
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .media-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sticker {
+      font-size: 64px;
+      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.35));
+    }
+
+    h1, h2 {
+      margin: 0 0 10px;
+      line-height: 1.2;
+      font-size: 24px;
+    }
+
+    p {
+      margin: 0 0 18px;
+      line-height: 1.55;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .choice-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4d8d, #ff9f1c);
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+    }
+
+    .btn-no {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text);
+      position: relative;
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .nav-row button { flex: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <main class="deck">
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <section id="slidesContainer"></section>
+
+    <div class="nav-row" id="navRow">
+      <button class="btn-secondary" id="prevBtn" type="button">Back</button>
+      <button class="btn-primary" id="nextBtn" type="button">Next</button>
+    </div>
+  </main>
+
+  <script>
+    // Replace image paths with your own files in the repo (e.g., assets/slide1.jpg)
+    const COUPLE_PHOTO = "66659.jpg";
+
+    const SLIDES = [
+      {
+        badge: "Slide 1 of 8",
+        title: "Happy New Year",
+        body: "Replace this line with your exact Slide 1 sentence from the first video.",
+        sticker: "🎆"
+      },
+      {
+        badge: "Slide 2 of 8",
+        title: "Memory 2",
+        body: "Replace this line with your exact Slide 2 sentence.",
+        sticker: "✨"
+      },
+      {
+        badge: "Slide 3 of 8",
+        title: "Memory 3",
+        body: "Replace this line with your exact Slide 3 sentence.",
+        sticker: "💌"
+      },
+      {
+        badge: "Slide 4 of 8",
+        title: "Memory 4",
+        body: "Replace this line with your exact Slide 4 sentence.",
+        sticker: "🗓️"
+      },
+      {
+        badge: "Slide 5 of 8",
+        title: "Memory 5",
+        body: "Replace this line with your exact Slide 5 sentence.",
+        sticker: "🌙"
+      },
+      {
+        badge: "Slide 6 of 8",
+        title: "Memory 6",
+        body: "Replace this line with your exact Slide 6 sentence.",
+        sticker: "🥂"
+      },
+      {
+        badge: "Slide 7 of 8",
+        title: "Memory 7",
+        body: "Replace this line with your exact Slide 7 sentence.",
+        sticker: "🌈"
+      },
+      {
+        badge: "Slide 8 of 8",
+        title: "Will you be mine forever?",
+        body: "Tap Yes to see the celebration.",
+        sticker: "💖",
+        isQuestion: true
+      }
+    ];
+
+    const slidesContainer = document.getElementById("slidesContainer");
+    const progressBar = document.getElementById("progressBar");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const navRow = document.getElementById("navRow");
+
+    let current = 0;
+    let celebrationMode = false;
+
+    function renderSlides() {
+      slidesContainer.innerHTML = "";
+
+      SLIDES.forEach((s, idx) => {
+        const el = document.createElement("div");
+        el.className = "slide" + (idx === current && !celebrationMode ? " active" : "");
+        el.innerHTML = `
+          <div class="badge">${s.badge}</div>
+          <div class="media-box"><div class="sticker">${s.sticker}</div></div>
+          <h2>${s.title}</h2>
+          <p>${s.body}</p>
+          ${s.isQuestion ? `
+            <div class="choice-row">
+              <button class="btn-primary" id="yesBtn" type="button">Yes</button>
+              <button class="btn-no" id="noBtn" type="button">No</button>
+            </div>
+          ` : ""}
+        `;
+        slidesContainer.appendChild(el);
+      });
+
+      // Post-YES celebration slide (2nd video vibe + sparkles/sprinklers)
+      const yesSlide = document.createElement("div");
+      yesSlide.className = "slide" + (celebrationMode === "yes" ? " active" : "");
+      yesSlide.innerHTML = `
+        <div class="badge">Forever Renewed</div>
+        <div class="media-box"><div class="sticker">🎇✨🎉</div></div>
+        <h2>Yay!</h2>
+        <p>Replace this line with your exact 2nd-video message after tapping Yes.</p>
+        <div class="choice-row">
+          <button class="btn-primary" id="toPhotoBtn" type="button">See Our Photo</button>
+        </div>
+      `;
+      slidesContainer.appendChild(yesSlide);
+
+      // Final photo slide using your uploaded image
+      const photoSlide = document.createElement("div");
+      photoSlide.className = "slide" + (celebrationMode === "photo" ? " active" : "");
+      photoSlide.innerHTML = `
+        <div class="badge">Us</div>
+        <div class="media-box"><img src="${COUPLE_PHOTO}" alt="Couple photo" /></div>
+        <h2>Happy New Year</h2>
+        <p>Here is to every chapter ahead.</p>
+        <div class="choice-row">
+          <button class="btn-secondary" id="restartBtn" type="button">Replay</button>
+        </div>
+      `;
+      slidesContainer.appendChild(photoSlide);
+
+      bindEvents();
+      updateChrome();
+    }
+
+    function bindEvents() {
+      const yesBtn = document.getElementById("yesBtn");
+      const noBtn = document.getElementById("noBtn");
+      const toPhotoBtn = document.getElementById("toPhotoBtn");
+      const restartBtn = document.getElementById("restartBtn");
+
+      if (yesBtn) {
+        yesBtn.onclick = () => {
+          celebrationMode = "yes";
+          launchSprinklers(180);
+          renderSlides();
+        };
+      }
+
+      if (noBtn) {
+        noBtn.onmouseenter = () => {
+          const dx = (Math.random() - 0.5) * 140;
+          const dy = (Math.random() - 0.5) * 80;
+          noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
+        };
+      }
+
+      if (toPhotoBtn) {
+        toPhotoBtn.onclick = () => {
+          celebrationMode = "photo";
+          launchSprinklers(90);
+          renderSlides();
+        };
+      }
+
+      if (restartBtn) {
+        restartBtn.onclick = () => {
+          celebrationMode = false;
+          current = 0;
+          renderSlides();
+        };
+      }
+    }
+
+    function updateChrome() {
+      if (celebrationMode) {
+        navRow.classList.add("hidden");
+        progressBar.style.width = "100%";
+        return;
+      }
+      navRow.classList.remove("hidden");
+      prevBtn.disabled = current === 0;
+      nextBtn.textContent = current === SLIDES.length - 1 ? "Choose Above" : "Next";
+      nextBtn.disabled = current === SLIDES.length - 1;
+      progressBar.style.width = `${((current + 1) / SLIDES.length) * 100}%`;
+    }
+
+    prevBtn.onclick = () => {
+      if (current > 0) {
+        current--;
+        renderSlides();
+      }
+    };
+
+    nextBtn.onclick = () => {
+      if (current < SLIDES.length - 1) {
+        current++;
+        renderSlides();
+      }
+    };
+
+    // Sprinklers & sparkles canvas
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function launchSprinklers(count) {
+      const colors = ["#ff4d8d", "#ffd166", "#4cc9f0", "#a8ff78", "#ffffff", "#c77dff"];
+      const origins = [
+        { x: canvas.width * 0.2, y: canvas.height * 0.85 },
+        { x: canvas.width * 0.8, y: canvas.height * 0.85 }
+      ];
+
+      for (let i = 0; i < count; i++) {
+        const origin = origins[i % origins.length];
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.2;
+        const speed = 5 + Math.random() * 10;
+        particles.push({
+          x: origin.x,
+          y: origin.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 3 + Math.random() * 5,
+          color: colors[i % colors.length],
+          alpha: 1,
+          decay: 0.008 + Math.random() * 0.012,
+          sparkle: Math.random() > 0.5
+        });
+      }
+    }
+
+    function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.18; // gravity
+        p.alpha -= p.decay;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        if (p.sparkle) {
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.alpha * 8);
+          ctx.fillRect(-p.size, -1.2, p.size * 2, 2.4);
+          ctx.fillRect(-1.2, -p.size, 2.4, p.size * 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+
+    renderSlides();
+  </script>
+</body>
+</html>
