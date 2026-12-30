@@ -3,19 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>New Year Card</title>
+  <title>Happy New Year, K-Sam</title>
   <style>
     :root {
-      --bg-1: #2b1055;
-      --bg-2: #7597de;
-      --bg-3: #ff5e7e;
-      --bg-4: #ffb347;
-      --card-bg: #0f172a;
-      --card-border: rgba(255, 255, 255, 0.18);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #ff4d8d;
-      --accent-2: #ffd166;
+      --card: #1d1a34;
+      --text: #ffffff;
+      --muted: #e6e2f5;
+      --coral-1: #ff6b6b;
+      --coral-2: #ff9f43;
+      --pill-bg: #f6e7e6;
+      --pill-text: #d9534f;
     }
 
     * { box-sizing: border-box; }
@@ -28,16 +25,8 @@
       padding: 20px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       color: var(--text);
-      background: linear-gradient(135deg, var(--bg-1), #5b2c83, var(--bg-3), var(--bg-4));
-      background-size: 300% 300%;
-      animation: bgShift 14s ease infinite;
+      background: linear-gradient(155deg, #4b56d2 0%, #7b4bb7 38%, #c85a8b 70%, #ff7b6b 100%);
       overflow-x: hidden;
-    }
-
-    @keyframes bgShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
     }
 
     #fx-canvas {
@@ -46,345 +35,390 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 20;
+      z-index: 30;
     }
 
-    .deck {
+    .card {
       position: relative;
       z-index: 10;
       width: 100%;
-      max-width: 460px;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 30px;
+      padding: 28px 26px 26px;
+      box-shadow: 0 26px 70px rgba(15, 10, 35, 0.45);
     }
 
-    .progress-wrap {
-      height: 6px;
-      background: rgba(255, 255, 255, 0.14);
+    .segments {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 7px;
+      margin-bottom: 24px;
+    }
+
+    .seg {
+      height: 5px;
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.18);
       overflow: hidden;
-      margin-bottom: 18px;
     }
 
-    .progress-bar {
-      height: 100%;
-      width: 12.5%;
-      background: linear-gradient(90deg, #ff5e7e, #ffd166, #4cc9f0);
-      transition: width 0.35s ease;
+    .seg.done {
+      background: rgba(255, 140, 115, 0.65);
     }
 
-    .slide {
-      display: none;
-      animation: fadeIn 0.35s ease;
-    }
-
-    .slide.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .seg.active {
+      background: linear-gradient(90deg, var(--coral-1), var(--coral-2));
     }
 
     .badge {
       display: inline-block;
-      font-size: 12px;
-      letter-spacing: 0.06em;
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 5px 10px;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 94, 126, 0.2);
-      color: #ff9ebb;
-      margin-bottom: 12px;
-    }
-
-    .media-box {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 16px;
-      overflow: hidden;
       margin-bottom: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: radial-gradient(circle at top left, #ff758f, #3a0ca3 65%, #161b33);
-      display: grid;
-      place-items: center;
-      position: relative;
     }
 
-    .media-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .sticker {
-      font-size: 64px;
-      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.35));
-    }
-
-    h1, h2 {
-      margin: 0 0 10px;
-      line-height: 1.2;
-      font-size: 24px;
-    }
-
-    p {
+    h1 {
       margin: 0 0 18px;
-      line-height: 1.55;
+      font-size: 32px;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    h1 .accent {
+      color: #ff7b6b;
+    }
+
+    .body-copy {
+      margin: 0 0 18px;
+      font-size: 17px;
+      line-height: 1.58;
       color: var(--muted);
-      font-size: 15px;
     }
 
-    .choice-row {
+    .photo-below {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .photo-below img,
+    .photo-below svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .choices {
       display: flex;
-      gap: 12px;
-      margin-top: 8px;
+      gap: 14px;
+      margin-bottom: 20px;
     }
 
-    button {
+    .btn-yes {
       border: none;
-      border-radius: 12px;
-      padding: 12px 16px;
+      border-radius: 16px;
+      padding: 13px 26px;
       font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.2s ease;
-    }
-
-    button:active { transform: scale(0.97); }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #ff4d8d, #ff9f1c);
+      font-weight: 800;
+      letter-spacing: 0.06em;
       color: #fff;
-      flex: 1;
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--text);
+      background: linear-gradient(135deg, #ff6b5b, #ff9f43);
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(255, 107, 91, 0.35);
     }
 
     .btn-no {
+      border: none;
+      border-radius: 16px;
+      padding: 13px 22px;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff;
       background: rgba(255, 255, 255, 0.14);
-      color: var(--text);
-      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s ease;
     }
 
-    .nav-row {
+    .footer-nav {
       display: flex;
+      align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-top: 18px;
     }
 
-    .nav-row button { flex: 1; }
-    .hidden { display: none !important; }
+    .nav-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 13px 24px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.back {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .nav-btn.next {
+      background: linear-gradient(135deg, #ff6b5b, #ff9f43);
+      color: #fff;
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .counter {
+      font-size: 15px;
+      color: rgba(255, 255, 255, 0.72);
+      font-weight: 600;
+    }
+
+    .celebration-box {
+      margin-top: 12px;
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 159, 67, 0.45);
+    }
+
+    .celebration-title {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffd166;
+    }
+
+    .celebration-sub {
+      margin: 0 0 14px;
+      font-size: 16px;
+      line-height: 1.5;
+      color: #fff;
+    }
+
+    .couple-photo-wrap {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 209, 102, 0.65);
+    }
+
+    .couple-photo-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .hidden { display: none; }
   </style>
 </head>
 <body>
   <canvas id="fx-canvas"></canvas>
 
-  <main class="deck">
-    <div class="progress-wrap">
-      <div class="progress-bar" id="progressBar"></div>
-    </div>
+  <main class="card">
+    <div class="segments" id="segments"></div>
+    <div id="slideView"></div>
 
-    <section id="slidesContainer"></section>
-
-    <div class="nav-row" id="navRow">
-      <button class="btn-secondary" id="prevBtn" type="button">Back</button>
-      <button class="btn-primary" id="nextBtn" type="button">Next</button>
+    <div class="footer-nav" id="footerNav">
+      <button class="nav-btn back" id="backBtn" type="button">Back</button>
+      <span class="counter" id="counter">1 / 8</span>
+      <button class="nav-btn next" id="nextBtn" type="button">Next</button>
     </div>
   </main>
 
   <script>
     const COUPLE_PHOTO = "Snapchat-1289876019.jpg";
 
+    function coupleArt(theme) {
+      const palettes = {
+        fireworks: ["#ff7b6b", "#ffd166", "#7b4bb7"],
+        gratitude: ["#ff8fab", "#ffb3c6", "#5c4d7d"],
+        chats: ["#72efdd", "#ff9f43", "#4b56d2"],
+        timeline: ["#ffd166", "#ff6b6b", "#9b5de5"],
+        midnight: ["#a8dadc", "#f1faee", "#457b9d"],
+        halloffame: ["#ffbe0b", "#fb5607", "#8338ec"],
+        goals: ["#ff758f", "#ffe5ec", "#6a4c93"],
+        ring: ["#ff4d8d", "#ffd166", "#590d22"]
+      };
+      const [c1, c2, c3] = palettes[theme] || palettes.fireworks;
+      return `
+        <svg viewBox="0 0 400 180" xmlns="http://www.w3.org/2000/svg" aria-label="Couple illustration">
+          <defs>
+            <linearGradient id="g-${theme}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${c3}"/>
+              <stop offset="100%" stop-color="${c1}"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="180" fill="url(#g-${theme})" opacity="0.45"/>
+          <circle cx="70" cy="46" r="14" fill="${c2}" opacity="0.7"/>
+          <circle cx="335" cy="42" r="10" fill="#fff" opacity="0.65"/>
+          <path d="M200 42 C188 26, 165 36, 175 56 L200 82 L225 56 C235 36, 212 26, 200 42 Z" fill="#ff5e7e"/>
+          <circle cx="150" cy="86" r="24" fill="#f3c6a5"/>
+          <path d="M126 82 Q150 48 174 82 Z" fill="#2b2d42"/>
+          <path d="M116 168 Q150 114 184 168 Z" fill="#d90429"/>
+          <circle cx="250" cy="88" r="23" fill="#f3c6a5"/>
+          <path d="M227 84 Q250 52 273 84 Z" fill="#1d1a34"/>
+          <path d="M216 168 Q250 116 284 168 Z" fill="${c2}"/>
+          <path d="M180 132 Q200 146 220 132" stroke="#ffd166" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
     const SLIDES = [
       {
-        badge: "Slide 1 of 8",
-        title: "Happy New Year",
-        body: "Replace this line with your exact Slide 1 sentence from the first video.",
-        sticker: "🎆"
+        badge: "SLIDE 1 · NEW YEAR",
+        title: `Happy New Year, <span class="accent">K-</span><br><span class="accent">Sam</span>`,
+        text: "Even though miles still separate us and we haven't had our first real hug yet, entering a brand-new year with you in my corner makes every single day feel brighter, warmer, and worth looking forward to.",
+        art: coupleArt("fireworks")
       },
       {
-        badge: "Slide 2 of 8",
-        title: "Memory 2",
-        body: "Replace this line with your exact Slide 2 sentence.",
-        sticker: "✨"
+        badge: "SLIDE 2 · DEEP GRATITUDE",
+        title: `Thank you for <span class="accent">your</span><br><span class="accent">patience and heart</span>`,
+        text: "I am endlessly grateful for the way you listen without judging me, for the gentleness in your voice when my thoughts get loud, and for making me feel genuinely valued even through a phone screen.",
+        art: coupleArt("gratitude")
       },
       {
-        badge: "Slide 3 of 8",
-        title: "Memory 3",
-        body: "Replace this line with your exact Slide 3 sentence.",
-        sticker: "💌"
+        badge: "SLIDE 3 · EVERYDAY MAGIC",
+        title: `Seven months of<br><span class="accent">turning chats into</span><br><span class="accent">home</span>`,
+        text: "Thank you for every random meme, every long late-night talk that stretches past what we planned, and every small check-in that reminds me I'm never truly alone in this long-distance story.",
+        art: coupleArt("chats")
       },
       {
-        badge: "Slide 4 of 8",
-        title: "Memory 4",
-        body: "Replace this line with your exact Slide 4 sentence.",
-        sticker: "🗓️"
+        badge: "SLIDE 4 · OUR TIMELINE",
+        title: `May 6, May 18, <span class="accent">and all</span><br><span class="accent">our tomorrows</span>`,
+        text: "We crossed paths online on May 6, our love anniversary started on May 18, and I thank the universe every day that my favorite chapter of this year turned into the foundation for next year and forever.",
+        art: coupleArt("timeline")
       },
       {
-        badge: "Slide 5 of 8",
-        title: "Memory 5",
-        body: "Replace this line with your exact Slide 5 sentence.",
-        sticker: "🌙"
+        badge: "SLIDE 5 · TEASING TIME",
+        title: `The 18th midnight<br><span class="accent">sleepover</span>`,
+        text: "Every month on the 18th is our love anniversary, yet somehow your sleep schedule acts like midnight doesn't exist while I'm wide awake holding my wish, only for you to show up in the morning looking all innocent.",
+        art: coupleArt("midnight")
       },
       {
-        badge: "Slide 6 of 8",
-        title: "Memory 6",
-        body: "Replace this line with your exact Slide 6 sentence.",
-        sticker: "🥂"
+        badge: "SLIDE 6 · HALL OF FAME",
+        title: `Once in <span class="accent">seven</span> months<br>is still iconic`,
+        text: "Out of all seven months we've celebrated our love anniversary, you beat me to 12:00 AM literally once—and honestly, I'm still grateful for that one miracle while hoping the new year brings a sequel, K-Sam.",
+        art: coupleArt("halloffame")
       },
       {
-        badge: "Slide 7 of 8",
-        title: "Memory 7",
-        body: "Replace this line with your exact Slide 7 sentence.",
-        sticker: "🌈"
+        badge: "SLIDE 7 · NEXT YEAR GOALS",
+        title: `Growing stronger <span class="accent">into</span><br>next year`,
+        text: "Thank you for staying through the busy days, the distance, and my teasing; next year I want even more laughter, bigger dreams, faster midnight wishes on the 18th, and the day we finally meet in person.",
+        art: coupleArt("goals")
       },
       {
-        badge: "Slide 8 of 8",
-        title: "Will you be mine forever?",
-        body: "Tap Yes to see the celebration.",
-        sticker: "💖",
-        isQuestion: true
+        badge: "SLIDE 8 · FINAL QUESTION",
+        title: `Will you be mine<br>forever, <span class="accent">K-Sam?</span>`,
+        text: "After all the gratitude, memories, and love anniversaries we've shared, tell me—are you ready to walk into next year and forever right beside me?",
+        art: coupleArt("ring"),
+        isFinal: true
       }
     ];
 
-    const slidesContainer = document.getElementById("slidesContainer");
-    const progressBar = document.getElementById("progressBar");
-    const prevBtn = document.getElementById("prevBtn");
+    let index = 0;
+    let saidYes = false;
+
+    const segmentsEl = document.getElementById("segments");
+    const slideViewEl = document.getElementById("slideView");
+    const footerNavEl = document.getElementById("footerNav");
+    const backBtn = document.getElementById("backBtn");
     const nextBtn = document.getElementById("nextBtn");
-    const navRow = document.getElementById("navRow");
+    const counterEl = document.getElementById("counter");
 
-    let current = 0;
-    let celebrationMode = false;
-
-    function renderSlides() {
-      slidesContainer.innerHTML = "";
-
-      SLIDES.forEach((s, idx) => {
-        const el = document.createElement("div");
-        el.className = "slide" + (idx === current && !celebrationMode ? " active" : "");
-        el.innerHTML = `
-          <div class="badge">${s.badge}</div>
-          <div class="media-box"><div class="sticker">${s.sticker}</div></div>
-          <h2>${s.title}</h2>
-          <p>${s.body}</p>
-          ${s.isQuestion ? `
-            <div class="choice-row">
-              <button class="btn-primary" id="yesBtn" type="button">Yes</button>
-              <button class="btn-no" id="noBtn" type="button">No</button>
-            </div>
-          ` : ""}
-        `;
-        slidesContainer.appendChild(el);
-      });
-
-      // Post-YES celebration slide (2nd video vibe + sparkles/sprinklers)
-      const yesSlide = document.createElement("div");
-      yesSlide.className = "slide" + (celebrationMode === "yes" ? " active" : "");
-      yesSlide.innerHTML = `
-        <div class="badge">Forever Renewed</div>
-        <div class="media-box"><div class="sticker">🎇✨🎉</div></div>
-        <h2>Yay!</h2>
-        <p>Replace this line with your exact 2nd-video message after tapping Yes.</p>
-        <div class="choice-row">
-          <button class="btn-primary" id="toPhotoBtn" type="button">See Our Photo</button>
-        </div>
-      `;
-      slidesContainer.appendChild(yesSlide);
-
-      // Final photo slide using your uploaded image
-      const photoSlide = document.createElement("div");
-      photoSlide.className = "slide" + (celebrationMode === "photo" ? " active" : "");
-      photoSlide.innerHTML = `
-        <div class="badge">Us</div>
-        <div class="media-box"><img src="${COUPLE_PHOTO}" alt="Couple photo" /></div>
-        <h2>Happy New Year</h2>
-        <p>Here is to every chapter ahead.</p>
-        <div class="choice-row">
-          <button class="btn-secondary" id="restartBtn" type="button">Replay</button>
-        </div>
-      `;
-      slidesContainer.appendChild(photoSlide);
-
-      bindEvents();
-      updateChrome();
+    function renderSegments() {
+      segmentsEl.innerHTML = SLIDES.map((_, i) => {
+        const cls = i < index ? "seg done" : i === index ? "seg active" : "seg";
+        return `<div class="${cls}"></div>`;
+      }).join("");
     }
 
-    function bindEvents() {
-      const yesBtn = document.getElementById("yesBtn");
-      const noBtn = document.getElementById("noBtn");
-      const toPhotoBtn = document.getElementById("toPhotoBtn");
-      const restartBtn = document.getElementById("restartBtn");
+    function render() {
+      renderSegments();
+      const s = SLIDES[index];
 
-      if (yesBtn) {
-        yesBtn.onclick = () => {
-          celebrationMode = "yes";
-          launchSprinklers(180);
-          renderSlides();
-        };
+      let html = `
+        <div class="badge">${s.badge}</div>
+        <h1>${s.title}</h1>
+        <p class="body-copy">${s.text}</p>
+        <div class="photo-below">${s.art}</div>
+      `;
+
+      if (s.isFinal) {
+        html += `
+          <div class="choices">
+            <button class="btn-yes" id="yesBtn" type="button">YES</button>
+            <button class="btn-no" id="noBtn" type="button">NO</button>
+          </div>
+        `;
       }
 
-      if (noBtn) {
+      if (s.isFinal && saidYes) {
+        html += `
+          <div class="celebration-box">
+            <p class="celebration-title">YAYYYYY! 💕</p>
+            <p class="celebration-sub">Our forever story is officially renewed for the new year, K-Sam.<br>Here's to us and all our tomorrows! 💖</p>
+            <div class="couple-photo-wrap">
+              <img src="${COUPLE_PHOTO}" alt="K-Sam couple photo" />
+            </div>
+          </div>
+        `;
+      }
+
+      slideViewEl.innerHTML = html;
+
+      if (s.isFinal) {
+        footerNavEl.classList.add("hidden");
+        const yesBtn = document.getElementById("yesBtn");
+        const noBtn = document.getElementById("noBtn");
+
+        yesBtn.onclick = () => {
+          saidYes = true;
+          launchSprinklers(240);
+          render();
+        };
+
         noBtn.onmouseenter = () => {
-          const dx = (Math.random() - 0.5) * 140;
-          const dy = (Math.random() - 0.5) * 80;
+          const dx = (Math.random() - 0.5) * 120;
+          const dy = (Math.random() - 0.5) * 70;
           noBtn.style.transform = `translate(${dx}px, ${dy}px)`;
         };
-      }
-
-      if (toPhotoBtn) {
-        toPhotoBtn.onclick = () => {
-          celebrationMode = "photo";
-          launchSprinklers(90);
-          renderSlides();
-        };
-      }
-
-      if (restartBtn) {
-        restartBtn.onclick = () => {
-          celebrationMode = false;
-          current = 0;
-          renderSlides();
-        };
+      } else {
+        footerNavEl.classList.remove("hidden");
+        backBtn.disabled = index === 0;
+        nextBtn.disabled = false;
+        counterEl.textContent = `${index + 1} / ${SLIDES.length}`;
       }
     }
 
-    function updateChrome() {
-      if (celebrationMode) {
-        navRow.classList.add("hidden");
-        progressBar.style.width = "100%";
-        return;
-      }
-      navRow.classList.remove("hidden");
-      prevBtn.disabled = current === 0;
-      nextBtn.textContent = current === SLIDES.length - 1 ? "Choose Above" : "Next";
-      nextBtn.disabled = current === SLIDES.length - 1;
-      progressBar.style.width = `${((current + 1) / SLIDES.length) * 100}%`;
-    }
-
-    prevBtn.onclick = () => {
-      if (current > 0) {
-        current--;
-        renderSlides();
+    backBtn.onclick = () => {
+      if (index > 0) {
+        index--;
+        render();
       }
     };
 
     nextBtn.onclick = () => {
-      if (current < SLIDES.length - 1) {
-        current++;
-        renderSlides();
+      if (index < SLIDES.length - 1) {
+        index++;
+        render();
       }
     };
 
-    // Sprinklers & sparkles canvas
+    // Sprinklers & sparkles (2nd video celebration)
     const canvas = document.getElementById("fx-canvas");
     const ctx = canvas.getContext("2d");
     let particles = [];
@@ -397,60 +431,61 @@
     resize();
 
     function launchSprinklers(count) {
-      const colors = ["#ff4d8d", "#ffd166", "#4cc9f0", "#a8ff78", "#ffffff", "#c77dff"];
-      const origins = [
-        { x: canvas.width * 0.2, y: canvas.height * 0.85 },
-        { x: canvas.width * 0.8, y: canvas.height * 0.85 }
+      const colors = ["#ff4d8d", "#ffd166", "#ff9f43", "#72efdd", "#ffffff", "#ff758f"];
+      const fountains = [
+        { x: canvas.width * 0.18, y: canvas.height * 0.88 },
+        { x: canvas.width * 0.5, y: canvas.height * 0.82 },
+        { x: canvas.width * 0.82, y: canvas.height * 0.88 }
       ];
 
       for (let i = 0; i < count; i++) {
-        const origin = origins[i % origins.length];
-        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.2;
-        const speed = 5 + Math.random() * 10;
+        const f = fountains[i % fountains.length];
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.15;
+        const speed = 6 + Math.random() * 11;
         particles.push({
-          x: origin.x,
-          y: origin.y,
+          x: f.x,
+          y: f.y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          size: 3 + Math.random() * 5,
+          size: 3.5 + Math.random() * 5.5,
           color: colors[i % colors.length],
           alpha: 1,
-          decay: 0.008 + Math.random() * 0.012,
-          sparkle: Math.random() > 0.5
+          decay: 0.006 + Math.random() * 0.009,
+          isSparkle: Math.random() > 0.45
         });
       }
     }
 
-    function tick() {
+    function loop() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       particles = particles.filter((p) => p.alpha > 0.02);
 
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        p.vy += 0.18;
+        p.vy += 0.16;
         p.alpha -= p.decay;
 
         ctx.save();
         ctx.globalAlpha = Math.max(0, p.alpha);
         ctx.fillStyle = p.color;
-        if (p.sparkle) {
+        if (p.isSparkle) {
           ctx.translate(p.x, p.y);
-          ctx.rotate(p.alpha * 8);
-          ctx.fillRect(-p.size, -1.2, p.size * 2, 2.4);
-          ctx.fillRect(-1.2, -p.size, 2.4, p.size * 2);
+          ctx.rotate(p.alpha * 10);
+          ctx.fillRect(-p.size * 1.3, -1.4, p.size * 2.6, 2.8);
+          ctx.fillRect(-1.4, -p.size * 1.3, 2.8, p.size * 2.6);
         } else {
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size * 0.6, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.size * 0.65, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
       }
-      requestAnimationFrame(tick);
+      requestAnimationFrame(loop);
     }
-    tick();
+    loop();
 
-    renderSlides();
+    render();
   </script>
 </body>
 </html>
